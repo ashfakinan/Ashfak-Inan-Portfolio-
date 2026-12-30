@@ -1,0 +1,235 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ashfakinan26@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringList(val, maxSize) {
+      return val is list && val.size() <= maxSize && (val.size() == 0 || (val[0] is string && val[0].size() <= 600));
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https?://.*') || val.matches('^/.*'));
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'wordmark', 'fullName', 'greeting', 'kicker', 'roles', 'heroLead',
+          'portraitSrc', 'portraitAlt', 'portraitCaption', 'portraitSubcaption',
+          'availability', 'location', 'email', 'whatsappNumber', 'whatsappDisplay',
+          'whatsappUrl', 'whatsappPrefill', 'nivantoUrl', 'copyrightYear',
+          'aboutHeadline', 'aboutParagraphs', 'aboutStats', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'wordmark', 'fullName', 'greeting', 'kicker', 'roles', 'heroLead',
+          'portraitSrc', 'portraitAlt', 'portraitCaption', 'portraitSubcaption',
+          'availability', 'location', 'email', 'whatsappNumber', 'whatsappDisplay',
+          'whatsappUrl', 'whatsappPrefill', 'nivantoUrl', 'copyrightYear',
+          'aboutHeadline', 'aboutParagraphs', 'aboutStats', 'updatedAt', 'updatedBy'
+        ])
+        && isStr(data.wordmark, 1, 40)
+        && isStr(data.fullName, 1, 80)
+        && isStr(data.greeting, 1, 80)
+        && isStr(data.kicker, 1, 140)
+        && isStringList(data.roles, 10)
+        && isStr(data.heroLead, 1, 500)
+        && isSafeUrl(data.portraitSrc, 500)
+        && isStr(data.portraitAlt, 1, 200)
+        && isStr(data.portraitCaption, 1, 80)
+        && isStr(data.portraitSubcaption, 1, 100)
+        && isStr(data.availability, 1, 120)
+        && isStr(data.location, 1, 120)
+        && isStr(data.email, 3, 120)
+        && isStr(data.whatsappNumber, 5, 30)
+        && isStr(data.whatsappDisplay, 5, 40)
+        && isSafeUrl(data.whatsappUrl, 240)
+        && isStr(data.whatsappPrefill, 0, 300)
+        && isSafeUrl(data.nivantoUrl, 240)
+        && isStr(data.copyrightYear, 4, 10)
+        && isStr(data.aboutHeadline, 1, 180)
+        && isStringList(data.aboutParagraphs, 6)
+        && data.aboutStats is list && data.aboutStats.size() <= 6
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'id', 'order', 'index', 'title', 'doorLabel', 'discipline', 'year',
+          'role', 'client', 'tagline', 'doorSummary', 'accent', 'problem',
+          'built', 'result', 'deliverables', 'stack', 'metrics', 'screens',
+          'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'order', 'index', 'title', 'doorLabel', 'discipline', 'year',
+          'role', 'client', 'tagline', 'doorSummary', 'accent', 'problem',
+          'built', 'result', 'deliverables', 'stack', 'metrics', 'liveUrl',
+          'liveLabel', 'screens', 'updatedAt', 'updatedBy'
+        ])
+        && isValidId(data.id)
+        && data.order is number && data.order >= 0 && data.order <= 999
+        && isStr(data.index, 1, 10)
+        && isStr(data.title, 1, 120)
+        && isStr(data.doorLabel, 1, 40)
+        && isStr(data.discipline, 1, 80)
+        && isStr(data.year, 1, 10)
+        && isStr(data.role, 1, 120)
+        && isStr(data.client, 1, 120)
+        && isStr(data.tagline, 1, 280)
+        && isStr(data.doorSummary, 1, 500)
+        && (data.accent == 'amber' || data.accent == 'blue')
+        && isStr(data.problem, 1, 800)
+        && isStr(data.built, 1, 800)
+        && isStr(data.result, 1, 500)
+        && isStringList(data.deliverables, 10)
+        && isStringList(data.stack, 15)
+        && data.metrics is list && data.metrics.size() <= 6
+        && isOptionalStr(data, 'liveUrl', 300)
+        && (!('liveUrl' in data) || isSafeUrl(data.liveUrl, 300))
+        && isOptionalStr(data, 'liveLabel', 120)
+        && data.screens is list && data.screens.size() <= 6
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidCapability(data) {
+      return data.keys().hasAll(['id', 'order', 'index', 'title', 'summary', 'deliverables', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'order', 'index', 'title', 'summary', 'deliverables', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && data.order is number && data.order >= 0 && data.order <= 999
+        && isStr(data.index, 1, 10)
+        && isStr(data.title, 1, 120)
+        && isStr(data.summary, 1, 500)
+        && isStr(data.deliverables, 1, 240)
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['id', 'order', 'year', 'period', 'role', 'organization', 'location', 'summary', 'focus', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'order', 'year', 'period', 'role', 'organization', 'location', 'summary', 'focus', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && data.order is number && data.order >= 0 && data.order <= 999
+        && isStr(data.year, 1, 10)
+        && isStr(data.period, 1, 60)
+        && isStr(data.role, 1, 120)
+        && isStr(data.organization, 1, 120)
+        && isStr(data.location, 1, 120)
+        && isStr(data.summary, 1, 600)
+        && isStringList(data.focus, 10)
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll(['id', 'order', 'label', 'href', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'order', 'label', 'href', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && data.order is number && data.order >= 0 && data.order <= 999
+        && isStr(data.label, 1, 80)
+        && isSafeUrl(data.href, 300)
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    // Public portfolio profile singleton
+    match /portfolio_config/{configId} {
+      allow get: if configId == 'profile';
+      allow list: if false;
+      allow create: if isVerifiedAdmin() && configId == 'profile' && isValidProfile(incoming());
+      allow update: if isVerifiedAdmin() && configId == 'profile' && isValidProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'wordmark', 'fullName', 'greeting', 'kicker', 'roles', 'heroLead',
+          'portraitSrc', 'portraitAlt', 'portraitCaption', 'portraitSubcaption',
+          'availability', 'location', 'email', 'whatsappNumber', 'whatsappDisplay',
+          'whatsappUrl', 'whatsappPrefill', 'nivantoUrl', 'copyrightYear',
+          'aboutHeadline', 'aboutParagraphs', 'aboutStats', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Portfolio projects (3D arched doors)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isVerifiedAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().id == projectId;
+      allow update: if isVerifiedAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'index', 'title', 'doorLabel', 'discipline', 'year',
+          'role', 'client', 'tagline', 'doorSummary', 'accent', 'problem',
+          'built', 'result', 'deliverables', 'stack', 'metrics', 'liveUrl',
+          'liveLabel', 'screens', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedAdmin() && isValidId(projectId);
+    }
+
+    // Capabilities (About section)
+    match /capabilities/{capId} {
+      allow get: if isValidId(capId);
+      allow list: if true;
+      allow create: if isVerifiedAdmin() && isValidId(capId) && isValidCapability(incoming()) && incoming().id == capId;
+      allow update: if isVerifiedAdmin() && isValidId(capId) && isValidCapability(incoming()) && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'index', 'title', 'summary', 'deliverables', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedAdmin() && isValidId(capId);
+    }
+
+    // Experience timeline (Journey section)
+    match /experience/{expId} {
+      allow get: if isValidId(expId);
+      allow list: if true;
+      allow create: if isVerifiedAdmin() && isValidId(expId) && isValidExperience(incoming()) && incoming().id == expId;
+      allow update: if isVerifiedAdmin() && isValidId(expId) && isValidExperience(incoming()) && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'year', 'period', 'role', 'organization', 'location', 'summary', 'focus', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedAdmin() && isValidId(expId);
+    }
+
+    // Social links (Contact footer)
+    match /social_links/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if true;
+      allow create: if isVerifiedAdmin() && isValidId(linkId) && isValidSocialLink(incoming()) && incoming().id == linkId;
+      allow update: if isVerifiedAdmin() && isValidId(linkId) && isValidSocialLink(incoming()) && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'order', 'label', 'href', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isVerifiedAdmin() && isValidId(linkId);
+    }
+  }
+}

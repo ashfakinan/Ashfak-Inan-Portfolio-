@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public hero, about, and contact profile configuration for the portfolio.",
+      "type": "object",
+      "properties": {
+        "wordmark": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "greeting": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kicker": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "roles": { "type": "array", "description": "Up to 10 rotating flip-card role titles." },
+        "heroLead": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "portraitSrc": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "portraitAlt": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "portraitCaption": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "portraitSubcaption": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "availability": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "whatsappDisplay": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "whatsappUrl": { "type": "string", "minLength": 8, "maxLength": 240 },
+        "whatsappPrefill": { "type": "string", "maxLength": 300 },
+        "nivantoUrl": { "type": "string", "maxLength": 240 },
+        "copyrightYear": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "aboutHeadline": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "aboutParagraphs": { "type": "array", "description": "Up to 6 about section paragraphs." },
+        "aboutStats": { "type": "array", "description": "Up to 6 key statistics items." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "wordmark",
+        "fullName",
+        "greeting",
+        "kicker",
+        "roles",
+        "heroLead",
+        "portraitSrc",
+        "portraitAlt",
+        "portraitCaption",
+        "portraitSubcaption",
+        "availability",
+        "location",
+        "email",
+        "whatsappNumber",
+        "whatsappDisplay",
+        "whatsappUrl",
+        "whatsappPrefill",
+        "nivantoUrl",
+        "copyrightYear",
+        "aboutHeadline",
+        "aboutParagraphs",
+        "aboutStats",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project case study displayed as an interactive 3D arched door.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "doorLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "discipline": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "client": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "doorSummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "accent": { "type": "string", "enum": ["amber", "blue"] },
+        "problem": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "built": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "result": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "deliverables": { "type": "array", "description": "Up to 10 deliverables." },
+        "stack": { "type": "array", "description": "Up to 15 tools or stack items." },
+        "metrics": { "type": "array", "description": "Up to 6 factual highlights." },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "liveLabel": { "type": "string", "maxLength": 120 },
+        "screens": { "type": "array", "description": "Up to 6 case study showcase screens." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "id",
+        "order",
+        "index",
+        "title",
+        "doorLabel",
+        "discipline",
+        "year",
+        "role",
+        "client",
+        "tagline",
+        "doorSummary",
+        "accent",
+        "problem",
+        "built",
+        "result",
+        "deliverables",
+        "stack",
+        "metrics",
+        "screens",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Capability": {
+      "title": "Capability",
+      "description": "Core discipline or service row displayed in the About section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "deliverables": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "order", "index", "title", "summary", "deliverables", "updatedAt", "updatedBy"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Timeline milestone entry displayed in the Journey section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "year": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "focus": { "type": "array", "description": "Up to 10 focus keywords." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "order", "year", "period", "role", "organization", "location", "summary", "focus", "updatedAt", "updatedBy"]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "External social or studio link displayed in the footer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "href": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "order", "label", "href", "updatedAt", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/portfolio_config/{configId}": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Singleton public portfolio profile document stored at /portfolio_config/profile."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Ordered portfolio project case studies shown behind the 3D doors."
+    },
+    "/capabilities/{capId}": {
+      "schema": { "$ref": "#/entities/Capability" },
+      "description": "Ordered discipline rows in the About section."
+    },
+    "/experience/{expId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Ordered career timeline milestones in the Journey section."
+    },
+    "/social_links/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Ordered external social and studio links in the Contact footer."
+    }
+  }
+}
