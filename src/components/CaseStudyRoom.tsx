@@ -82,10 +82,10 @@ export function CaseStudyRoom({
     >
       {/* Ambient top lighting unique to the opened door */}
       <div aria-hidden="true" className={`pointer-events-none fixed inset-0 ${roomGlow}`} />
-      <div aria-hidden="true" className="bg-grain pointer-events-none fixed inset-0 mix-blend-overlay" />
+      <div aria-hidden="true" className="bg-grain hidden pointer-events-none fixed inset-0 mix-blend-overlay md:block" />
 
       {/* Top utility bar inside the room with scroll progress hairline */}
-      <div className="relative z-20 flex shrink-0 items-center justify-between gap-4 border-b border-[#9FB2D9]/14 bg-[#1C2440]/82 px-5 py-4 backdrop-blur-xl md:px-10">
+      <div className="relative z-20 flex shrink-0 items-center justify-between gap-4 border-b border-[#9FB2D9]/14 bg-[#1C2440]/92 px-5 py-4 md:bg-[#1C2440]/82 md:px-10 md:backdrop-blur-xl">
         <button
           type="button"
           onClick={onClose}
@@ -196,8 +196,8 @@ export function CaseStudyRoom({
               </motion.div>
             )}
 
-            {/* Key outcomes row with animated counters */}
-            <div className="relative mt-10 grid grid-cols-3 gap-6 py-7">
+            {/* Key outcomes row with animated counters — clean stacked rows on mobile */}
+            <div className="relative mt-10 grid grid-cols-1 divide-y divide-[#9FB2D9]/14 py-2 sm:grid-cols-3 sm:gap-6 sm:divide-y-0 sm:py-7">
               <motion.span
                 aria-hidden="true"
                 initial={{ scaleX: 0 }}
@@ -215,11 +215,12 @@ export function CaseStudyRoom({
                     delay: 0.26 + idx * 0.08,
                     ease: EASE_CINEMATIC,
                   }}
+                  className="flex items-center justify-between gap-5 py-4 sm:block sm:py-0"
                 >
-                  <p className={`font-display text-2xl font-extrabold sm:text-4xl ${accentText}`}>
+                  <p className={`font-display shrink-0 text-xl font-extrabold sm:text-3xl lg:text-4xl ${accentText}`}>
                     <AnimatedCounter value={metric.value} />
                   </p>
-                  <p className="mt-1.5 text-xs text-[#9FB2D9] sm:text-sm">
+                  <p className="max-w-[13rem] text-right text-xs text-[#9FB2D9] sm:mt-1.5 sm:max-w-none sm:text-left sm:text-sm">
                     {metric.label}
                   </p>
                 </motion.div>

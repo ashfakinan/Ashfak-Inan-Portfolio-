@@ -68,12 +68,16 @@ export function ContactScene({ prefilledTopic }: ContactSceneProps) {
       id="contact"
       className="relative overflow-hidden border-t border-[#9FB2D9]/14 pt-28 pb-12 md:pt-36 md:pb-14"
     >
-      {/* Subtle breathing closing ambient illumination */}
+      {/* Subtle closing ambient illumination (static on mobile, gently breathing on desktop) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[36rem] bg-[radial-gradient(ellipse_65%_55%_at_25%_90%,rgba(232,144,10,0.16),transparent_65%),radial-gradient(ellipse_60%_50%_at_80%_80%,rgba(110,155,224,0.16),transparent_65%)] md:hidden"
+      />
       <motion.div
         aria-hidden="true"
         animate={{ opacity: [0.65, 1, 0.65] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[36rem] bg-[radial-gradient(ellipse_65%_55%_at_25%_90%,rgba(232,144,10,0.16),transparent_65%),radial-gradient(ellipse_60%_50%_at_80%_80%,rgba(110,155,224,0.16),transparent_65%)]"
+        className="pointer-events-none hidden md:block absolute inset-x-0 bottom-0 h-[36rem] bg-[radial-gradient(ellipse_65%_55%_at_25%_90%,rgba(232,144,10,0.16),transparent_65%),radial-gradient(ellipse_60%_50%_at_80%_80%,rgba(110,155,224,0.16),transparent_65%)]"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-6 md:px-10">

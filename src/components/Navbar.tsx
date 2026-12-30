@@ -71,7 +71,7 @@ export function Navbar() {
         transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-[#9FB2D9]/14 bg-[#1C2440]/82 py-3.5 backdrop-blur-xl'
+            ? 'border-b border-[#9FB2D9]/14 bg-[#1C2440]/94 py-3.5 md:bg-[#1C2440]/82 md:backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent py-6'
         }`}
       >
@@ -134,7 +134,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#9FB2D9]/20 bg-[#232D52]/70 text-[#F8F6F2] backdrop-blur-md transition-colors hover:border-[#6E9BE0]/45 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#9FB2D9]/20 bg-[#232D52]/90 text-[#F8F6F2] transition-colors active:scale-95 hover:border-[#6E9BE0]/45 md:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -159,7 +159,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.98 }}
             transition={{ duration: 0.3, ease: EASE_CINEMATIC }}
-            className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-[#9FB2D9]/18 bg-[#232D52]/95 p-6 shadow-2xl backdrop-blur-2xl md:hidden"
+            className="fixed inset-x-4 top-20 z-40 rounded-2xl border border-[#9FB2D9]/18 bg-[#232D52]/[0.98] p-6 shadow-2xl md:hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item, idx) => (

@@ -15,7 +15,7 @@ export function MarqueeDivider() {
   return (
     <div
       aria-hidden="true"
-      className="relative overflow-hidden border-y border-[#9FB2D9]/12 bg-[#1C2440]/55 py-5 backdrop-blur-sm md:py-6"
+      className="relative overflow-hidden border-y border-[#9FB2D9]/12 bg-[#1C2440]/80 py-5 md:bg-[#1C2440]/55 md:py-6 md:backdrop-blur-sm"
     >
       {/* Edge fade masks */}
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#1C2440] to-transparent md:w-32" />

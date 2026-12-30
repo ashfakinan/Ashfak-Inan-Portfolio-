@@ -21,6 +21,7 @@ export function HeroScene() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [imgError, setImgError] = useState(false);
   const [hasFinePointer, setHasFinePointer] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
@@ -40,13 +41,19 @@ export function HeroScene() {
 
   useEffect(() => {
     const media = window.matchMedia('(pointer: fine)');
+    const deskMq = window.matchMedia('(min-width: 1024px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setHasFinePointer(media.matches && !reduced.matches);
+    const update = () => {
+      setHasFinePointer(media.matches && !reduced.matches);
+      setIsDesktop(deskMq.matches && !reduced.matches);
+    };
     update();
     media.addEventListener('change', update);
+    deskMq.addEventListener('change', update);
     reduced.addEventListener('change', update);
     return () => {
       media.removeEventListener('change', update);
+      deskMq.removeEventListener('change', update);
       reduced.removeEventListener('change', update);
     };
   }, []);
@@ -92,8 +99,8 @@ export function HeroScene() {
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 px-6 py-8 md:px-10 lg:grid-cols-12 lg:gap-10 lg:py-6">
         {/* Left typographic anchor (7 cols) */}
         <motion.div
-          style={{ y: copyY }}
-          className="flex flex-col items-start will-change-transform lg:col-span-7"
+          style={isDesktop ? { y: copyY } : undefined}
+          className="flex flex-col items-start lg:col-span-7 lg:will-change-transform"
         >
           <motion.p
             initial={{ opacity: 0, y: 18 }}
@@ -222,21 +229,28 @@ export function HeroScene() {
           </motion.div>
         </motion.div>
 
-        {/* Right visual anchor: sculpted floating portrait with scroll parallax (5 cols) */}
+        {/* Right visual anchor: sculpted floating portrait with desktop scroll parallax (5 cols) */}
         <motion.div
-          style={{ y: portraitY, scale: portraitScale }}
-          initial={{ opacity: 0, y: 42, scale: 0.94 }}
+          style={isDesktop ? { y: portraitY, scale: portraitScale } : undefined}
+          initial={{ opacity: 0, y: 36, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.98, delay: 0.24, ease: EASE_CINEMATIC }}
-          className="relative mx-auto w-full max-w-[440px] will-change-transform lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-none"
+          transition={{ duration: 0.85, delay: 0.2, ease: EASE_CINEMATIC }}
+          className="relative mx-auto w-full max-w-[440px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-none lg:will-change-transform"
         >
-          {/* Ambient asymmetrical rim glow with gentle slow breath */}
-          <motion.div
-            aria-hidden="true"
-            animate={{ opacity: [0.65, 1, 0.65], scale: [1, 1.05, 1] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -inset-6 -z-10 rounded-[2.5rem] bg-[radial-gradient(circle_at_75%_22%,rgba(232,144,10,0.24),transparent_55%),radial-gradient(circle_at_20%_82%,rgba(110,155,224,0.26),transparent_58%)] blur-2xl"
-          />
+          {/* Ambient asymmetrical rim glow (lightweight radial on mobile, animated on desktop) */}
+          {isDesktop ? (
+            <motion.div
+              aria-hidden="true"
+              animate={{ opacity: [0.65, 1, 0.65], scale: [1, 1.05, 1] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+              className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-[radial-gradient(circle_at_75%_22%,rgba(232,144,10,0.22),transparent_58%),radial-gradient(circle_at_20%_82%,rgba(110,155,224,0.24),transparent_60%)]"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-[2.5rem] bg-[radial-gradient(circle_at_75%_22%,rgba(232,144,10,0.2),transparent_60%),radial-gradient(circle_at_20%_82%,rgba(110,155,224,0.2),transparent_62%)]"
+            />
+          )}
 
           <TiltSurface maxTilt={6} className="w-full">
             <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-[#9FB2D9]/20 bg-[#232D52] shadow-[0_38px_80px_-28px_rgba(6,10,22,0.9),0_12px_28px_-14px_rgba(110,155,224,0.18)]">

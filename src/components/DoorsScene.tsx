@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -118,7 +118,49 @@ export function DoorsScene({
 }: DoorsSceneProps) {
   const { projects } = usePortfolio();
   const sectionRef = useRef<HTMLElement>(null);
+  const doorRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [hoveredId, setHoveredId] = useState<string>(projects[0]?.id ?? '');
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const touchMq = window.matchMedia('(hover: none), (pointer: coarse)');
+    const deskMq = window.matchMedia('(min-width: 1024px)');
+    const update = () => {
+      setIsTouchDevice(touchMq.matches);
+      setIsDesktop(deskMq.matches);
+    };
+    update();
+    touchMq.addEventListener('change', update);
+    deskMq.addEventListener('change', update);
+    return () => {
+      touchMq.removeEventListener('change', update);
+      deskMq.removeEventListener('change', update);
+    };
+  }, []);
+
+  // On mobile/touch devices (no hover), gently crack open the door in the center of the viewport as you scroll
+  useEffect(() => {
+    if (!isTouchDevice || openingProjectId !== null) return;
+    const nodes = doorRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
+    if (!nodes.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          const projectId = (visible[0].target as HTMLElement).dataset.projectId;
+          if (projectId) setHoveredId(projectId);
+        }
+      },
+      { rootMargin: '-28% 0px -32% 0px', threshold: [0.2, 0.5, 0.8] }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [isTouchDevice, openingProjectId, projects.length]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -164,12 +206,13 @@ export function DoorsScene({
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.68, delay: 0.2, ease: EASE_CINEMATIC }}
             className="max-w-xs text-sm leading-relaxed text-[#9FB2D9] lg:text-right"
           >
-            Hover a door to peek inside, or click any project to step into the
-            full breakdown and live link.
+            {isTouchDevice
+              ? 'Scroll to peek each door open, or tap any project to step inside the full breakdown and live link.'
+              : 'Hover a door to peek inside, or click any project to step into the full breakdown and live link.'}
           </motion.p>
         </div>
 
@@ -263,8 +306,8 @@ export function DoorsScene({
           </motion.div>
         </motion.div>
 
-        {/* Six arched 3D interactive doors in a balanced 3×2 desktop grid */}
-        <div className="mt-14 grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 lg:mt-16 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16">
+        {/* Six arched 3D interactive doors in a balanced 2×3 mobile / 3×2 desktop grid */}
+        <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:mt-16 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16">
           {projects.map((project, idx) => {
             const style = getDoorStyle(project);
             const isOpening = openingProjectId === project.id;
@@ -273,32 +316,37 @@ export function DoorsScene({
             const isHovered = hoveredId === project.id && openingProjectId === null;
             const isMiddleCol = idx % 3 === 1;
 
-            const doorRotateY = isOpening ? -114 : isHovered ? -30 : 0;
+            const doorRotateY = isOpening ? -114 : isHovered ? -32 : 0;
 
             return (
               <motion.div
                 key={project.id}
-                style={{ y: isMiddleCol ? colOddY : colEvenY }}
-                className="relative will-change-transform"
+                ref={(el) => {
+                  doorRefs.current[idx] = el;
+                }}
+                data-project-id={project.id}
+                style={isDesktop ? { y: isMiddleCol ? colOddY : colEvenY } : undefined}
+                className="relative lg:will-change-transform"
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 44 }}
+                  initial={{ opacity: 0, y: 36 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.14 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{
-                    duration: 0.76,
-                    delay: (idx % 3) * 0.09,
+                    duration: 0.68,
+                    delay: (idx % (isDesktop ? 3 : 2)) * 0.08,
                     ease: EASE_CINEMATIC,
                   }}
                 >
                   <motion.div
                     animate={{
                       opacity: isOtherOpening ? 0.24 : 1,
-                      scale: isOpening ? 1.06 : isOtherOpening ? 0.96 : 1,
-                      y: isHovered && !isOpening ? -6 : 0,
+                      scale: isOpening ? 1.05 : isOtherOpening ? 0.96 : isHovered ? 1.02 : 1,
+                      y: isHovered && !isOpening ? -5 : 0,
                     }}
+                    whileTap={{ scale: 0.97 }}
                     transition={{
-                      duration: isOpening ? 0.55 : 0.4,
+                      duration: isOpening ? 0.5 : 0.38,
                       ease: EASE_CINEMATIC,
                     }}
                     className="flex flex-col items-center"
@@ -307,7 +355,10 @@ export function DoorsScene({
                       type="button"
                       onMouseEnter={() => setHoveredId(project.id)}
                       onFocus={() => setHoveredId(project.id)}
-                      onClick={() => onSelectProject(project)}
+                      onClick={() => {
+                        setHoveredId(project.id);
+                        onSelectProject(project);
+                      }}
                       aria-label={`Open ${project.title} case study`}
                       className="door-perspective group relative w-full max-w-[268px] cursor-pointer focus-visible:rounded-t-[9rem] focus-visible:rounded-b-xl"
                     >
@@ -364,45 +415,46 @@ export function DoorsScene({
                           />
 
                           <div
-                            className={`door-plaque relative z-10 mt-14 flex items-center gap-2 rounded-md px-3.5 py-1.5 sm:mt-16 sm:px-4 ${style.plaque}`}
+                            className={`door-plaque relative z-10 mt-10 flex items-center gap-1.5 rounded-md px-2.5 py-1 sm:mt-16 sm:gap-2 sm:px-4 sm:py-1.5 ${style.plaque}`}
                           >
-                            <span className="font-display tabular-nums text-[10px] font-extrabold opacity-70 sm:text-xs">
+                            <span className="font-display tabular-nums text-[9px] font-extrabold opacity-70 sm:text-xs">
                               {project.index}
                             </span>
-                            <span className="font-display whitespace-nowrap text-xs font-extrabold tracking-tight sm:text-sm">
+                            <span className="font-display whitespace-nowrap text-[11px] font-extrabold tracking-tight sm:text-sm">
                               {project.doorLabel}
                             </span>
                           </div>
 
                           <div
                             aria-hidden="true"
-                            className="mt-auto mb-8 h-[30%] w-[68%] rounded-sm border border-[#F8F6F2]/12 bg-[#0B1020]/14"
+                            className="mt-auto mb-6 h-[30%] w-[68%] rounded-sm border border-[#F8F6F2]/12 bg-[#0B1020]/14 sm:mb-8"
                           />
 
                           <div
                             aria-hidden="true"
-                            className="absolute right-4 top-[54%] z-20 flex items-center"
+                            className="absolute right-3 top-[54%] z-20 flex items-center sm:right-4"
                           >
-                            <span className="h-3.5 w-3.5 rounded-full bg-[#1C2440]/45 ring-1 ring-[#F8F6F2]/30" />
+                            <span className="h-3 w-3 rounded-full bg-[#1C2440]/45 ring-1 ring-[#F8F6F2]/30 sm:h-3.5 sm:w-3.5" />
                             <motion.span
                               animate={{
                                 rotate: isOpening ? -22 : isHovered ? -14 : 0,
                               }}
                               transition={{ duration: 0.25, ease: EASE_CINEMATIC }}
-                              className={`-ml-7 h-2 w-7 origin-right rounded-full bg-gradient-to-b shadow-md ${style.handle}`}
+                              className={`-ml-6 h-1.5 w-6 origin-right rounded-full bg-gradient-to-b shadow-md sm:-ml-7 sm:h-2 sm:w-7 ${style.handle}`}
                             />
                           </div>
                         </motion.div>
                       </div>
 
+                      {/* Lightweight floor spill glow (no mobile blur-xl GPU penalty) */}
                       <motion.div
                         aria-hidden="true"
                         animate={{
-                          opacity: isOpening ? 0.98 : isHovered ? 0.84 : 0.16,
-                          scaleX: isOpening ? 1.28 : isHovered ? 1.08 : 0.78,
+                          opacity: isOpening ? 0.92 : isHovered ? 0.72 : 0.12,
+                          scaleX: isOpening ? 1.24 : isHovered ? 1.06 : 0.78,
                         }}
-                        transition={{ duration: 0.45, ease: EASE_CINEMATIC }}
-                        className={`pointer-events-none mx-auto -mt-1 h-12 w-[88%] origin-top rounded-b-full blur-xl ${style.floorSpill}`}
+                        transition={{ duration: 0.42, ease: EASE_CINEMATIC }}
+                        className={`pointer-events-none mx-auto -mt-1 h-9 w-[86%] origin-top rounded-b-full sm:h-12 sm:w-[88%] md:blur-xl ${style.floorSpill}`}
                       />
                     </button>
 
