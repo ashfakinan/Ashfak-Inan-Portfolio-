@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27335C" />
+      <stop offset="55%" stop-color="#1C2440" />
+      <stop offset="100%" stop-color="#13192E" />
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="72%" cy="72%" r="55%">
+      <stop offset="0%" stop-color="#E8900A" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#E8900A" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="blueGlow" cx="22%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#6E9BE0" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#6E9BE0" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E9BE0" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#9FB2D9" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#E8900A" stop-opacity="0.6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded navy badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#blueGlow)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#amberGlow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#rim)" stroke-width="1.5" />
+
+  <!-- Subtle arched portal frame behind monogram -->
+  <path
+    d="M17 48V30C17 21.716 23.716 15 32 15C40.284 15 47 21.716 47 30V48"
+    stroke="#6E9BE0"
+    stroke-opacity="0.26"
+    stroke-width="1.75"
+    stroke-linecap="round"
+  />
+
+  <!-- Crisp geometric "I" monogram -->
+  <rect x="22" y="19" width="12" height="28" rx="3.2" fill="#F8F6F2" />
+
+  <!-- Signature amber accent dot ("I.") -->
+  <circle cx="42.5" cy="41.5" r="5.5" fill="#E8900A" />
+</svg>
